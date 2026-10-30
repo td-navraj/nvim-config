@@ -51,6 +51,17 @@ vim.keymap.set('n', '<leader>tl', function()
     vim.api.nvim_set_current_buf(tbufs[1])
 end, { desc = "Open terminal with lowest buffer number" })
 
+vim.keymap.set('n', '<leader>tm', function()
+    local tbufs = find_terminal_bufs()
+    if tbufs == nil then  -- no terminal bufs
+	return
+    elseif #tbufs == 1 then
+	print("Only 1 terminal")
+	vim.api.nvim_set_current_buf(tbufs[1])
+    end
+    vim.api.nvim_set_current_buf(tbufs[2])
+end, { desc = "Open terminal with medium buffer number" })
+
 vim.keymap.set('n', '<leader>th', function()
     local tbufs = find_terminal_bufs()
     if tbufs == nil then  -- no terminal bufs
@@ -112,7 +123,7 @@ vim.keymap.set('n', '<leader>tk', function()
         end
 
         if curr_buf_ind == #tbufs then
-            target_buf_ind = 0
+            target_buf_ind = 1
         else
             target_buf_ind = curr_buf_ind + 1
         end
@@ -177,33 +188,58 @@ vim.keymap.set('n', '<leader>fpretty', function()
     vim.api.nvim_chan_send(job_id, "npx prettier --write " .. fname .. "\r")
 end)
 
-vim.keymap.set('n', '<leader>p', function()
+vim.keymap.set('n', '<leader>pl', function()
     -- Find the first available terminal buffer
-    for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
-        if vim.bo[bufnr].buftype == 'terminal' then
-	    -- Save current buffer
-	    vim.cmd('write')
-	    -- Get name of current buffer
-	    local fname = vim.api.nvim_buf_get_name(0)
-	    local buf_dir = vim.fs.dirname(fname)
-	    local ftype = vim.bo[0].filetype
-            local job_id = vim.b[bufnr].terminal_job_id
-            if job_id then
-		-- vim.api.nvim_chan_send(job_id, "cd " .. buf_dir .. "\r")
-		if ftype == "python" then
-		    vim.api.nvim_chan_send(job_id, "uv run " .. fname .. "\r")
-		    return
-		elseif ftype == "sh" then
-		    vim.api.nvim_chan_send(job_id, "./" .. fname .. "\r")
-		    return
-		else
-		    print("Non-implemented file type " .. ftype)
-		    return
-		end
-            end
-        end
+    local tbufs = find_terminal_bufs()
+    if tbufs == nil then
+	return
+    end
+    local bufnr = tbufs[1]
+    -- Save current buffer
+    vim.cmd('write')
+    -- Get name of current buffer
+    local fname = vim.api.nvim_buf_get_name(0)
+    local ftype = vim.bo[0].filetype
+    local job_id = vim.b[bufnr].terminal_job_id
+    if job_id then
+	if ftype == "python" then
+	    vim.api.nvim_chan_send(job_id, "uv run " .. fname .. "\r")
+	    return
+	elseif ftype == "sh" then
+	    vim.api.nvim_chan_send(job_id, "./" .. fname .. "\r")
+	    return
+	else
+	    print("Non-implemented file type " .. ftype)
+	    return
+	end
     end
     print("No active terminal found")
-end, { desc = "Python run current buffer" })
+end, { desc = "Run current buffer using lowest terminal buf" })
 
-
+vim.keymap.set('n', '<leader>ph', function()
+    -- Find the first available terminal buffer
+    local tbufs = find_terminal_bufs()
+    if tbufs == nil then
+	return
+    end
+    local bufnr = tbufs[#tbufs]
+    -- Save current buffer
+    vim.cmd('write')
+    -- Get name of current buffer
+    local fname = vim.api.nvim_buf_get_name(0)
+    local ftype = vim.bo[0].filetype
+    local job_id = vim.b[bufnr].terminal_job_id
+    if job_id then
+	if ftype == "python" then
+	    vim.api.nvim_chan_send(job_id, "uv run " .. fname .. "\r")
+	    return
+	elseif ftype == "sh" then
+	    vim.api.nvim_chan_send(job_id, "./" .. fname .. "\r")
+	    return
+	else
+	    print("Non-implemented file type " .. ftype)
+	    return
+	end
+    end
+    print("No active terminal found")
+end, { desc = "Run current buffer using highest terminal buf" })
