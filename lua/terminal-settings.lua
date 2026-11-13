@@ -7,7 +7,7 @@ vim.keymap.set('t', '<C-[>', '<C-\\><C-n>', { desc = 'Escape terminal mode' })
 
 vim.keymap.set('n', '<leader>tr', function() vim.cmd('vertical terminal') end, { desc = 'Open terminal in right split' })
 
-vim.keymap.set('n', '<leader>to', function() 
+vim.keymap.set('n', '<leader>to', function()
     -- Find the first available terminal buffer
     for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
         if vim.bo[bufnr].buftype == 'terminal' then
@@ -18,7 +18,7 @@ vim.keymap.set('n', '<leader>to', function()
     print("No active terminal found")
 end, { desc = 'Open existing terminal buffer' })
 
-function find_terminal ()
+local function find_terminal ()
     for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
         if vim.bo[bufnr].buftype == 'terminal' then
 	    return bufnr
@@ -48,6 +48,7 @@ vim.keymap.set('n', '<leader>tl', function()
     if tbufs == nil then  -- no terminal bufs
 	return
     end
+    print("Entering terminal 1 / " .. #tbufs)
     vim.api.nvim_set_current_buf(tbufs[1])
 end, { desc = "Open terminal with lowest buffer number" })
 
@@ -59,6 +60,7 @@ vim.keymap.set('n', '<leader>tm', function()
 	print("Only 1 terminal")
 	vim.api.nvim_set_current_buf(tbufs[1])
     end
+    print("Entering terminal 2 / " .. #tbufs)
     vim.api.nvim_set_current_buf(tbufs[2])
 end, { desc = "Open terminal with medium buffer number" })
 
@@ -67,6 +69,7 @@ vim.keymap.set('n', '<leader>th', function()
     if tbufs == nil then  -- no terminal bufs
 	return
     end
+    print("Entering terminal " .. #tbufs .. " / " .. #tbufs)
     vim.api.nvim_set_current_buf(tbufs[#tbufs])
 end, { desc = "Open terminal with highest buffer number" })
 
@@ -97,6 +100,7 @@ vim.keymap.set('n', '<leader>tj', function()
         end
     end
 
+    print("Entering terminal " .. target_buf_ind .. " / " .. #tbufs)
     vim.api.nvim_set_current_buf(tbufs[target_buf_ind])
 
 end, { desc = "Toggle down through terminals based on buffer number" })
@@ -129,6 +133,7 @@ vim.keymap.set('n', '<leader>tk', function()
         end
     end
 
+    print("Entering terminal " .. target_buf_ind .. " / " .. #tbufs)
     vim.api.nvim_set_current_buf(tbufs[target_buf_ind])
 end, { desc = "Toggle up through terminals based on buffer number" })
 
@@ -202,8 +207,38 @@ vim.keymap.set('n', '<leader>pl', function()
     local ftype = vim.bo[0].filetype
     local job_id = vim.b[bufnr].terminal_job_id
     if job_id then
+	print("Running " .. fname .. " on terminal 1 / " .. #tbufs)
 	if ftype == "python" then
 	    vim.api.nvim_chan_send(job_id, "uv run " .. fname .. "\r")
+	    return
+	elseif ftype == "sh" then
+	    vim.api.nvim_chan_send(job_id, "./" .. fname .. "\r")
+	    return
+	else
+	    print("Non-implemented file type " .. ftype)
+	    return
+	end
+    end
+    print("No active terminal found")
+end, { desc = "Run current buffer using lowest terminal buf" })
+
+vim.keymap.set('n', '<leader>pt', function()
+    -- Find the first available terminal buffer
+    local tbufs = find_terminal_bufs()
+    if tbufs == nil then
+	return
+    end
+    local bufnr = tbufs[1]
+    -- Save current buffer
+    vim.cmd('write')
+    -- Get name of current buffer
+    local fname = vim.api.nvim_buf_get_name(0)
+    local ftype = vim.bo[0].filetype
+    local job_id = vim.b[bufnr].terminal_job_id
+    if job_id then
+	print("Running " .. fname .. " on terminal 1 / " .. #tbufs)
+	if ftype == "python" then
+	    vim.api.nvim_chan_send(job_id, "uv run pytest -s " .. fname .. "\r")
 	    return
 	elseif ftype == "sh" then
 	    vim.api.nvim_chan_send(job_id, "./" .. fname .. "\r")
@@ -230,6 +265,7 @@ vim.keymap.set('n', '<leader>ph', function()
     local ftype = vim.bo[0].filetype
     local job_id = vim.b[bufnr].terminal_job_id
     if job_id then
+	print("Running " .. fname .. " on terminal " .. #tbufs .. " / " .. #tbufs)
 	if ftype == "python" then
 	    vim.api.nvim_chan_send(job_id, "uv run " .. fname .. "\r")
 	    return
