@@ -1,11 +1,20 @@
 -- Terminal mode settings
 vim.keymap.set('t', '<C-[>', '<C-\\><C-n>', { desc = 'Escape terminal mode' })
+
+vim.api.nvim_create_autocmd('TermOpen', {
+  pattern = '*codex*',
+  callback = function()
+    vim.keymap.set('t', '<C-l>', '<Nop>', { buffer = true })
+  end,
+})
+
 -- vim.keymap.set('t', '<C-h>', '<C-\\><C-n><C-w><C-h>', { desc = 'Move focus to the left window' })
 -- vim.keymap.set('t', '<C-l>', '<C-\\><C-n><C-w><C-l>', { desc = 'Move focus to the right window' })
 -- vim.keymap.set('t', '<C-j>', '<C-\\><C-n><C-w><C-j>', { desc = 'Move focus to the lower window' })
 -- vim.keymap.set('t', '<C-k>', '<C-\\><C-n><C-w><C-k>', { desc = 'Move focus to the upper window' })
 
 vim.keymap.set('n', '<leader>tr', function() vim.cmd('vertical terminal') end, { desc = 'Open terminal in right split' })
+vim.keymap.set('n', '<leader>tc', function() vim.cmd('te codex') end, { desc = 'Open codex in terminal' })
 
 vim.keymap.set('n', '<leader>to', function()
     -- Find the first available terminal buffer
