@@ -24,6 +24,7 @@ vim.pack.add({
     -- Colors
     'https://github.com/joshdick/onedark.vim',
     'https://github.com/ellisonleao/gruvbox.nvim',
+    'https://github.com/catppuccin/nvim',
     -- Status line
     'https://github.com/nvim-lualine/lualine.nvim',
     -- For installing parsers using TSInstall language
