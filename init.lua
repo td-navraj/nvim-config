@@ -59,7 +59,7 @@ local sysname = vim.uv.os_uname().sysname
 if sysname == "Darwin" then
     vim.cmd.colorscheme("gruvbox")
 elseif sysname == "Linux" then
-    vim.cmd.colorscheme("catppuccin-macchiato")
+    vim.cmd.colorscheme("catppuccin-mocha")
 end
 
 require('telescope-config')
