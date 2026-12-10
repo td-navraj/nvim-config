@@ -53,7 +53,13 @@ vim.pack.add({
     'https://github.com/nvim-lua/plenary.nvim',
     'https://github.com/nvim-telescope/telescope.nvim',
 })
-vim.cmd.colorscheme('gruvbox')
+
+local sysname = vim.uv.os_uname().sysname
+if sysname == "Darwin" then
+    vim.cmd.colorscheme("gruvbox")
+elseif sysname == "Linux" then
+    vim.cmd.colorscheme("catppuccin-macchiato")
+end
 
 require('telescope-config')
 require('lsp-config')
@@ -90,7 +96,7 @@ vim.api.nvim_create_autocmd('TextYankPost', {
   desc = 'Highlight when yanking (copying) text',
   group = vim.api.nvim_create_augroup('highlight-yank', { clear = true }),
   callback = function()
-    vim.highlight.on_yank()
+    vim.hl.hl_op()
   end,
 })
 
