@@ -14,7 +14,7 @@ vim.api.nvim_create_autocmd('TermOpen', {
 -- vim.keymap.set('t', '<C-k>', '<C-\\><C-n><C-w><C-k>', { desc = 'Move focus to the upper window' })
 
 vim.keymap.set('n', '<leader>tr', function() vim.cmd('vertical terminal') end, { desc = 'Open terminal in right split' })
-vim.keymap.set('n', '<leader>tc', function() vim.cmd('te codex') end, { desc = 'Open codex in terminal' })
+vim.keymap.set('n', '<leader>tc', function() vim.cmd('te codex --sandbox workspace-write -a never') end, { desc = 'Open codex in terminal' })
 
 vim.keymap.set('n', '<leader>to', function()
     -- Find the first available terminal buffer
@@ -68,6 +68,7 @@ vim.keymap.set('n', '<leader>tm', function()
     elseif #tbufs == 1 then
 	print("Only 1 terminal")
 	vim.api.nvim_set_current_buf(tbufs[1])
+	return
     end
     print("Entering terminal 2 / " .. #tbufs)
     vim.api.nvim_set_current_buf(tbufs[2])
@@ -168,7 +169,7 @@ vim.keymap.set('n', '<leader>fblack', function()
     vim.api.nvim_chan_send(job_id, "uvx black " .. fname .. "\r")
 end)
 
-vim.keymap.set('n', '<leader>fruff', function()
+vim.keymap.set('n', '<leader>fr', function()
     local bufnr = find_terminal()
     if bufnr == nil then
 	return
@@ -180,7 +181,7 @@ vim.keymap.set('n', '<leader>fruff', function()
 end)
 
 
-vim.keymap.set('n', '<leader>fisort', function()
+vim.keymap.set('n', '<leader>fi', function()
     local bufnr = find_terminal()
     if bufnr == nil then
 	return
@@ -191,7 +192,7 @@ vim.keymap.set('n', '<leader>fisort', function()
     vim.api.nvim_chan_send(job_id, "uvx isort " .. fname .. "\r")
 end)
 
-vim.keymap.set('n', '<leader>fpretty', function()
+vim.keymap.set('n', '<leader>fp', function()
     local bufnr = find_terminal()
     if bufnr == nil then
 	return
