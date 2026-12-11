@@ -232,6 +232,20 @@ vim.keymap.set('n', '<leader>pl', function()
     print("No active terminal found")
 end, { desc = "Run current buffer using lowest terminal buf" })
 
+vim.keymap.set('n', '<leader>c', function()
+    -- Find the first available terminal buffer
+    local tbufs = find_terminal_bufs()
+    if tbufs == nil then
+	return
+    end
+    local bufnr = tbufs[1]
+    -- Save current buffer
+    vim.cmd('write')
+    local job_id = vim.b[bufnr].terminal_job_id
+    vim.api.nvim_chan_send(job_id, "\x03")
+end, { desc = "Send Ctrl-C to first terminal" })
+
+
 vim.keymap.set('n', '<leader>pt', function()
     -- Find the first available terminal buffer
     local tbufs = find_terminal_bufs()
