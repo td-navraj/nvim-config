@@ -55,11 +55,24 @@ vim.pack.add({
     'https://github.com/nvim-telescope/telescope.nvim',
 })
 
+-- Linux and mac
 local sysname = vim.uv.os_uname().sysname
 if sysname == "Darwin" then
     vim.cmd.colorscheme("gruvbox")
 elseif sysname == "Linux" then
     vim.cmd.colorscheme("catppuccin-mocha")
+end
+
+if vim.env.SSH_TTY then
+  vim.g.clipboard = {
+    name = 'OSC 52',
+    copy = {
+      ['+'] = require('vim.ui.clipboard.osc52').copy('+'),
+    },
+    paste = {
+      ['+'] = require('vim.ui.clipboard.osc52').paste('+'),
+    },
+  }
 end
 
 require('telescope-config')
